@@ -39,6 +39,8 @@ return [
         'client_id' => env('DISCORD_CLIENT_ID'),
         'client_secret' => env('DISCORD_CLIENT_SECRET'),
         'redirect' => env('DISCORD_REDIRECT_URI'),
+        'mobile_redirect' => env('DISCORD_MOBILE_REDIRECT_URI'),
+        'super_admin_id' => env('SUPER_ADMIN_DISCORD_ID'),
     ],
 
     'arenyze' => [
