@@ -1,0 +1,163 @@
+
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+use Laravel\Socialite\Facades\Socialite;
+use Spatie\Permission\Models\Role;
+
+class MobileAuthController extends Controller
+{
+    public function redirect()
+    {
+        return Socialite::driver('discord')
+            ->stateless()
+            ->redirect();
+    }
+
+    public function callback()
+    {
+        $discord = Socialite::driver('discord')
+            ->stateless()
+            ->user();
+
+        $user = User::updateOrCreate(
+            ['discord_id' => $discord->getId()],
+            [
+                'discord_username' => $discord->getNickname()
+                    ?: $discord->getName(),
+                'display_name' => $discord->getNickname()
+                    ?: $discord->getName(),
+                'name' => $discord->getName(),
+                'email' => $discord->getEmail()
+                    ?? $discord->getId() . '@discord.local',
+                'password' => Hash::make(Str::random(48)),
+                'discord_avatar' => $discord->getAvatar(),
+            ]
+        );
+
+        if (empty($user->uid)) {
+            $user->uid = 'EF-' . random_int(10000000, 99999999);
+            $user->save();
+        }
+
+        Role::firstOrCreate([
+            'name' => 'user',
+            'guard_name' => 'web',
+        ]);
+
+        Role::firstOrCreate([
+            'name' => 'super_admin',
+            'guard_name' => 'web',
+        ]);
+
+        if ((string) $user->discord_id ===
+            (string) config('services.discord.super_admin_id')) {
+            $user->syncRoles('super_admin');
+        } else {
+            $user->syncRoles('user');
+        }
+
+        $code = Str::random(64);
+
+        Cache::put(
+            'mobile_login:' . hash('sha256', $code),
+            $user->id,
+            now()->addMinutes(2)
+        );
+
+        return redirect(
+            'efbs://auth?code=' . urlencode($code)
+        );
+    }
+
+    public function exchange(Request $request)
+    {
+        $validated = $request->validate([
+            'code' => ['required', 'string', 'size:64'],
+        ]);
+
+        $key = 'mobile_login:' .
+            hash('sha256', $validated['code']);
+
+        $userId = Cache::pull($key);
+
+        if (!$userId) {
+            return response()->json([
+                'message' => 'Login code invalid or expired.',
+            ], 401);
+        }
+
+        $user = User::find($userId);
+
+        if (!$user) {
+            return response()->json([
+                'message' => 'User not found.',
+            ], 404);
+        }
+
+        $token = $user->createToken('efbs-mobile')->plainTextToken;
+
+        return response()->json([
+            'token' => $token,
+            'user' => $this->userData($user),
+        ]);
+    }
+
+    public function me(Request $request)
+    {
+        return response()->json([
+            'user' => $this->userData($request->user()),
+        ]);
+    }
+
+    public function updateProfile(Request $request)
+    {
+        $validated = $request->validate([
+            'display_name' => ['sometimes', 'string', 'max:50'],
+            'avatar_url' => ['sometimes', 'nullable', 'url', 'max:2048'],
+            'server' => ['sometimes', 'nullable', 'string', 'max:50'],
+            'bio' => ['sometimes', 'nullable', 'string', 'max:500'],
+        ]);
+
+        $user = $request->user();
+        $user->fill($validated);
+        $user->save();
+
+        return response()->json([
+            'user' => $this->userData($user),
+        ]);
+    }
+
+    public function logout(Request $request)
+    {
+        $request->user()->currentAccessToken()->delete();
+
+        return response()->json([
+            'message' => 'Logged out successfully.',
+        ]);
+    }
+
+    private function userData(User $user): array
+    {
+        return [
+            'id' => $user->id,
+            'uid' => $user->uid,
+            'name' => $user->name,
+            'display_name' => $user->display_name,
+            'discord_id' => $user->discord_id,
+            'discord_username' => $user->discord_username,
+            'avatar_url' => $user->avatar_url
+                ?: $user->discord_avatar,
+            'server' => $user->server,
+            'bio' => $user->bio,
+            'role' => $user->getRoleNames()->first() ?? 'user',
+        ];
+    }
+}

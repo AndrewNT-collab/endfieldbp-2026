@@ -60,7 +60,11 @@ class ItemResource extends Resource
     {
         return $table->columns([
             Tables\Columns\TextColumn::make('id')->sortable(),
-            Tables\Columns\ImageColumn::make('image')->label('Image')->square(),
+            Tables\Columns\ImageColumn::make('image')
+                ->label('Image')
+                ->square()
+                ->checkFileExistence(false)
+                ->getStateUsing(fn (Item $record) => $record->image),
             Tables\Columns\TextColumn::make('name')->searchable()->sortable(),
             Tables\Columns\TextColumn::make('category')->searchable(),
             Tables\Columns\TextColumn::make('source')->searchable(),
