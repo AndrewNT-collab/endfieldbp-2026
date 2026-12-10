@@ -70,6 +70,8 @@ Route::get('/auth/discord', [DiscordAuthController::class, 'redirect'])
     ->name('discord.login');
 
 Route::get('/auth/discord/callback', [DiscordAuthController::class, 'callback']);
+Route::get('/auth/discord/mobile', [DiscordAuthController::class, 'mobileRedirect']);
+Route::get('/auth/discord/mobile/callback', [DiscordAuthController::class, 'mobileCallback']);
 
 Livewire::setUpdateRoute(function ($handle) {
     return Route::post(config('app.asset_prefix') . '/livewire/update', $handle);
