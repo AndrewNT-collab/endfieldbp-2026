@@ -1,4 +1,3 @@
-
 <?php
 
 namespace App\Http\Controllers\Api;
@@ -7,37 +6,56 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
 use Spatie\Permission\Models\Role;
 
 class MobileAuthController extends Controller
 {
+    /**
+     * Build Discord provider with the dedicated mobile callback URL.
+     */
+    private function discordProvider()
+    {
+        return Socialite::buildProvider(
+            \SocialiteProviders\Discord\Provider::class,
+            [
+                'client_id' => config('services.discord.client_id'),
+                'client_secret' => config('services.discord.client_secret'),
+                'redirect' => config('services.discord.mobile_redirect'),
+            ]
+        );
+    }
+
+    /**
+     * Redirect user to Discord OAuth.
+     */
     public function redirect()
     {
-        return Socialite::driver('discord')
+        return $this->discordProvider()
             ->stateless()
             ->redirect();
     }
 
+    /**
+     * Handle Discord OAuth callback and issue a temporary mobile login code.
+     */
     public function callback()
     {
-        $discord = Socialite::driver('discord')
+        $discord = $this->discordProvider()
             ->stateless()
             ->user();
 
         $user = User::updateOrCreate(
-            ['discord_id' => $discord->getId()],
             [
-                'discord_username' => $discord->getNickname()
-                    ?: $discord->getName(),
-                'display_name' => $discord->getNickname()
-                    ?: $discord->getName(),
+                'discord_id' => $discord->getId(),
+            ],
+            [
+                'discord_username' => $discord->getNickname() ?: $discord->getName(),
+                'display_name' => $discord->getNickname() ?: $discord->getName(),
                 'name' => $discord->getName(),
-                'email' => $discord->getEmail()
-                    ?? $discord->getId() . '@discord.local',
-                'password' => Hash::make(Str::random(48)),
+                'email' => $discord->getEmail() ?? $discord->getId() . '@discord.local',
+                'password' => bcrypt(Str::random(32)),
                 'discord_avatar' => $discord->getAvatar(),
             ]
         );
@@ -57,8 +75,10 @@ class MobileAuthController extends Controller
             'guard_name' => 'web',
         ]);
 
-        if ((string) $user->discord_id ===
-            (string) config('services.discord.super_admin_id')) {
+        if (
+            (string) $user->discord_id ===
+            (string) config('services.discord.super_admin_id')
+        ) {
             $user->syncRoles('super_admin');
         } else {
             $user->syncRoles('user');
@@ -72,19 +92,21 @@ class MobileAuthController extends Controller
             now()->addMinutes(2)
         );
 
-        return redirect(
+        return redirect()->away(
             'efbs://auth?code=' . urlencode($code)
         );
     }
 
+    /**
+     * Exchange temporary login code for a Sanctum API token.
+     */
     public function exchange(Request $request)
     {
         $validated = $request->validate([
             'code' => ['required', 'string', 'size:64'],
         ]);
 
-        $key = 'mobile_login:' .
-            hash('sha256', $validated['code']);
+        $key = 'mobile_login:' . hash('sha256', $validated['code']);
 
         $userId = Cache::pull($key);
 
@@ -110,6 +132,9 @@ class MobileAuthController extends Controller
         ]);
     }
 
+    /**
+     * Return authenticated user data.
+     */
     public function me(Request $request)
     {
         return response()->json([
@@ -117,6 +142,9 @@ class MobileAuthController extends Controller
         ]);
     }
 
+    /**
+     * Update authenticated user's profile.
+     */
     public function updateProfile(Request $request)
     {
         $validated = $request->validate([
@@ -135,15 +163,21 @@ class MobileAuthController extends Controller
         ]);
     }
 
+    /**
+     * Revoke current mobile access token.
+     */
     public function logout(Request $request)
     {
-        $request->user()->currentAccessToken()->delete();
+        $request->user()->currentAccessToken()?->delete();
 
         return response()->json([
             'message' => 'Logged out successfully.',
         ]);
     }
 
+    /**
+     * Format user data for the mobile application.
+     */
     private function userData(User $user): array
     {
         return [
@@ -153,8 +187,7 @@ class MobileAuthController extends Controller
             'display_name' => $user->display_name,
             'discord_id' => $user->discord_id,
             'discord_username' => $user->discord_username,
-            'avatar_url' => $user->avatar_url
-                ?: $user->discord_avatar,
+            'avatar_url' => $user->avatar_url ?: $user->discord_avatar,
             'server' => $user->server,
             'bio' => $user->bio,
             'role' => $user->getRoleNames()->first() ?? 'user',
