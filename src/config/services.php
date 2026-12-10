@@ -40,4 +40,10 @@ return [
         'client_secret' => env('DISCORD_CLIENT_SECRET'),
         'redirect' => env('DISCORD_REDIRECT_URI'),
     ],
+
+    'arenyze' => [
+        'api_key' => env('ARENYZE_API_KEY'),
+        'base_url' => 'https://public-api.arenyze.com/endfield/api',
+    ],
+
 ];

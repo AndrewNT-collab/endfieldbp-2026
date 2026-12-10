@@ -16,6 +16,11 @@ class Item extends Model
         'category',
         'source',
         'location',
+        'external_id',
+        'slug',
+        'external_category',
+        'rarity',
+        'external_url',
     ];
 
     public function producedBy()
