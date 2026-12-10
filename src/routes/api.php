@@ -14,3 +14,9 @@ Route::get('/blueprints', [BlueprintApiController::class, 'index']);
 Route::get('/areas', [AreaApiController::class, 'index']);
 
 Route::get('/machines', [MachineApiController::class, 'index']);
+
+Route::post('/auth/exchange', [\\App\\Http\\Controllers\\DiscordAuthController::class, 'exchange']);
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/me', [\\App\\Http\\Controllers\\DiscordAuthController::class, 'mobileMe']);
+    Route::post('/logout', [\\App\\Http\\Controllers\\DiscordAuthController::class, 'mobileLogout']);
+});
