@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Cache;\nuse Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
 use Spatie\Permission\Models\Role;
@@ -148,14 +148,37 @@ class MobileAuthController extends Controller
     public function updateProfile(Request $request)
     {
         $validated = $request->validate([
-            'display_name' => ['sometimes', 'string', 'max:50'],
-            'avatar_url' => ['sometimes', 'nullable', 'url', 'max:2048'],
+            'display_name' => ['sometimes', 'string', 'min:2', 'max:50'],
+            'avatar' => ['sometimes', 'nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'remove_avatar' => ['sometimes', 'boolean'],
             'server' => ['sometimes', 'nullable', 'string', 'max:50'],
             'bio' => ['sometimes', 'nullable', 'string', 'max:500'],
         ]);
 
         $user = $request->user();
-        $user->fill($validated);
+
+        if (array_key_exists('display_name', $validated)) {
+            $user->display_name = $validated['display_name'];
+        }
+        if (array_key_exists('server', $validated)) {
+            $user->server = $validated['server'];
+        }
+        if (array_key_exists('bio', $validated)) {
+            $user->bio = $validated['bio'];
+        }
+
+        if ($request->boolean('remove_avatar')) {
+            if ($user->avatar_url) {
+                Storage::disk('public')->delete($user->avatar_url);
+            }
+            $user->avatar_url = null;
+        } elseif ($request->hasFile('avatar')) {
+            if ($user->avatar_url) {
+                Storage::disk('public')->delete($user->avatar_url);
+            }
+            $user->avatar_url = $request->file('avatar')->store('avatars', 'public');
+        }
+
         $user->save();
 
         return response()->json([
@@ -187,7 +210,7 @@ class MobileAuthController extends Controller
             'display_name' => $user->display_name,
             'discord_id' => $user->discord_id,
             'discord_username' => $user->discord_username,
-            'avatar_url' => $user->avatar_url ?: $user->discord_avatar,
+            'avatar_url' => $user->avatar_url ? Storage::disk('public')->url($user->avatar_url) : $user->discord_avatar,\n            'custom_avatar' => (bool) $user->avatar_url,
             'server' => $user->server,
             'bio' => $user->bio,
             'role' => $user->getRoleNames()->first() ?? 'user',
