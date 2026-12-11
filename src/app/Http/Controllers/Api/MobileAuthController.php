@@ -5,7 +5,8 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;\nuse Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
 use Spatie\Permission\Models\Role;
@@ -210,7 +211,8 @@ class MobileAuthController extends Controller
             'display_name' => $user->display_name,
             'discord_id' => $user->discord_id,
             'discord_username' => $user->discord_username,
-            'avatar_url' => $user->avatar_url ? Storage::disk('public')->url($user->avatar_url) : $user->discord_avatar,\n            'custom_avatar' => (bool) $user->avatar_url,
+            'avatar_url' => $user->avatar_url ? Storage::disk('public')->url($user->avatar_url) : $user->discord_avatar,
+            'custom_avatar' => (bool) $user->avatar_url,
             'server' => $user->server,
             'bio' => $user->bio,
             'role' => $user->getRoleNames()->first() ?? 'user',
