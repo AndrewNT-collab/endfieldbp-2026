@@ -53,13 +53,17 @@ class MobileAuthController extends Controller
             ],
             [
                 'discord_username' => $discord->getNickname() ?: $discord->getName(),
-                'display_name' => $discord->getNickname() ?: $discord->getName(),
                 'name' => $discord->getName(),
                 'email' => $discord->getEmail() ?? $discord->getId() . '@discord.local',
                 'password' => bcrypt(Str::random(32)),
                 'discord_avatar' => $discord->getAvatar(),
             ]
         );
+
+        if (empty($user->display_name)) {
+            $user->display_name = $discord->getNickname() ?: $discord->getName() ?: 'Operator';
+            $user->save();
+        }
 
         if (empty($user->uid)) {
             $user->uid = 'EF-' . random_int(10000000, 99999999);
