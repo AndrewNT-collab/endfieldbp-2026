@@ -54,6 +54,21 @@ class UserResource extends Resource
                             ->maxLength(255)
                             ->columnSpan('full')
                             ->required(),
+                        Forms\Components\TextInput::make('display_name')
+                            ->label('Display Name')
+                            ->maxLength(50),
+                        Forms\Components\TextInput::make('uid')
+                            ->label('EFBS UID')
+                            ->disabled()
+                            ->dehydrated(false),
+                        Forms\Components\TextInput::make('discord_username')
+                            ->label('Discord Username')
+                            ->disabled()
+                            ->dehydrated(false),
+                        Forms\Components\TextInput::make('discord_id')
+                            ->label('Discord ID')
+                            ->disabled()
+                            ->dehydrated(false),
                         Forms\Components\FileUpload::make('avatar_url')
                             ->label('Avatar')
                             ->image()
@@ -109,6 +124,14 @@ class UserResource extends Resource
                     ->defaultImageUrl(url('https://www.gravatar.com/avatar/64e1b8d34f425d19e1ee2ea7236d3028?d=mp&r=g&s=250'))
                     ->label('Avatar')
                     ->circular(),
+                Tables\Columns\TextColumn::make('uid')
+                    ->label('EFBS UID')
+                    ->toggleable()
+                    ->searchable(),
+                Tables\Columns\TextColumn::make('discord_username')
+                    ->label('Discord')
+                    ->toggleable()
+                    ->searchable(),
                 Tables\Columns\TextColumn::make('email')
                     ->sortable()
                     ->searchable(),
