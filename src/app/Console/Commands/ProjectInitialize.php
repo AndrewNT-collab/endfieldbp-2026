@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Console\Commands;
+namespace App\\Console\\Commands;
 
-use Illuminate\Console\Command;
+use Illuminate\\Console\\Command;
 
 class ProjectInitialize extends Command
 {
@@ -18,25 +18,39 @@ class ProjectInitialize extends Command
      *
      * @var string
      */
-    protected $description = 'Project Initialization';
+    protected $description = 'Project Initialization (development only)';
 
     /**
      * Execute the console command.
      */
-    public function handle()
+    public function handle(): int
     {
-        $this->call('migrate:fresh', [
-            '--force' => true,
-        ]);
+        if (app()->environment('production')) {
+            $this->error('The project:init command is disabled in production because it resets the database.');
+
+            return self::FAILURE;
+        }
+
+        $this->warn('Initializing the project will drop all existing database tables.');
+
+        $migrationStatus = $this->call('migrate:fresh');
+
+        if ($migrationStatus !== self::SUCCESS) {
+            $this->error('Database reset failed. Project initialization was stopped.');
+
+            return $migrationStatus;
+        }
+
         $this->call('shield:generate', [
             '--all' => true,
             '--panel' => 'admin',
         ]);
-        $this->call('db:seed', [
-            '--force' => true,
-        ]);
+
+        $this->call('db:seed');
 
         $this->call('filament:optimize-clear');
         $this->call('optimize:clear');
+
+        return self::SUCCESS;
     }
 }
