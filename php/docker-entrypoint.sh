@@ -11,12 +11,10 @@ else
   echo "✅ Laravel project already exists. Skipping create-project."
 fi
 
-# Step 2: If .env file doesn't exist, create and add necessary environment variables
-# Check if the .env file exists
+# Step 2: Create the .env file when it does not exist
 if [ ! -f /var/www/html/.env ]; then
   echo "📄 Creating .env file with environment variables..."
 
-  # Create .env file with the required values
   cat <<EOF > /var/www/html/.env
 APP_NAME="${PROJECT_NAME}"
 APP_ENV=local
@@ -91,16 +89,16 @@ VITE_APP_NAME="${APP_NAME}"
 EOF
 fi
 
-# Step 3: Wait for DB connection (host should match DB_HOST in .env)
-DB_HOST=$(grep DB_HOST /var/www/html/.env | cut -d '=' -f2)
-DB_PORT=$(grep DB_PORT /var/www/html/.env | cut -d '=' -f2)
+# Step 3: Wait for the database connection
+DB_HOST=$(grep '^DB_HOST=' /var/www/html/.env | cut -d '=' -f2-)
+DB_PORT=$(grep '^DB_PORT=' /var/www/html/.env | cut -d '=' -f2-)
 
 DB_HOST=${DB_HOST:-db}
 DB_PORT=${DB_PORT:-3306}
 
 echo "⏳ Waiting for database at $DB_HOST:$DB_PORT..."
 
-# Timeout after 30 attempts (1 minute)
+# Timeout after 30 attempts (approximately 1 minute)
 RETRIES=30
 until nc -z "$DB_HOST" "$DB_PORT"; do
   if [ "$RETRIES" -le 0 ]; then
@@ -114,19 +112,19 @@ done
 
 echo "✅ Database is ready!"
 
-# Step 4: Install dependencies if not already installed
+# Step 4: Install dependencies if they are not already installed
 if [ ! -d /var/www/html/vendor ]; then
   echo "📦 Installing composer dependencies..."
   composer install --no-interaction --prefer-dist --optimize-autoloader
 fi
 
-# Step 5: Generate app key if not already present
+# Step 5: Generate the application key if it is not already present
 if ! grep -q "^APP_KEY=base64:" /var/www/html/.env; then
-    echo "🔐 Generating Laravel app key..."
-    php artisan key:generate --force
+  echo "🔐 Generating Laravel app key..."
+  php artisan key:generate --force
 fi
 
-# Step 6: Create necessary folders and set permissions
+# Step 6: Create required folders and set permissions
 echo "🔧 Fixing permissions..."
 mkdir -p /var/www/html/storage /var/www/html/bootstrap/cache
 chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache
@@ -136,23 +134,19 @@ chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
 echo "🗃️ Running migrations..."
 php artisan migrate --force
 
-# Step 8: Run custom project init command
-echo "🚀 Creating storage link..."
+# Step 8: Ensure the public storage symbolic link exists
+echo "🔗 Ensuring public storage link..."
 php artisan storage:link || true
 
-# Step 9: Create storage symbolic link
+# Step 9: Start cron once; the scheduler runs from /etc/cron.d/laravel-scheduler
 echo "🕒 Starting cron service..."
 service cron start
 
-# Step 10: Start cron
-echo "🕒 Starting cron service..."
-service cron start
-
-# Step 11: Export development variables from .env to shell
+# Step 10: Export development variables from .env to the shell
 ENV_FILE="/var/www/html/.env"
 for VAR in XDEBUG PHP_IDE_CONFIG REMOTE_HOST; do
   if [ -z "${!VAR}" ] && [ -f "$ENV_FILE" ]; then
-    VALUE=$(grep ^$VAR= "$ENV_FILE" | cut -d '=' -f 2-)
+    VALUE=$(grep "^$VAR=" "$ENV_FILE" | cut -d '=' -f 2-)
     if [ -n "$VALUE" ]; then
       sed -i "/$VAR/d" ~/.bashrc
       echo "export $VAR=$VALUE" >> ~/.bashrc
@@ -161,34 +155,45 @@ for VAR in XDEBUG PHP_IDE_CONFIG REMOTE_HOST; do
 done
 . ~/.bashrc
 
-# Step 12: Set REMOTE_HOST default if still not defined
+# Step 11: Set the default remote host when it is not defined
 if [ -z "$REMOTE_HOST" ]; then
   REMOTE_HOST="host.docker.internal"
-  sed -i "/REMOTE_HOST/d" ~/.bashrc
+  sed -i '/REMOTE_HOST/d' ~/.bashrc
   echo "export REMOTE_HOST=\"$REMOTE_HOST\"" >> ~/.bashrc
   . ~/.bashrc
 fi
 
-# Step 13: Toggle Xdebug support
-XDEBUG_CONFIG="/usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini"
+# Step 12: Enable or disable Xdebug using Xdebug 3 settings
+XDEBUG_EXTENSION_CONFIG="/usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini"
+XDEBUG_SETTINGS_CONFIG="/usr/local/etc/php/conf.d/99-xdebug-settings.ini"
+CRON_CONFIG="/etc/cron.d/laravel-scheduler"
 
-if [ "$XDEBUG" == "true" ] && [ ! -f "$XDEBUG_CONFIG" ]; then
+if [ "${XDEBUG:-false}" = "true" ]; then
   echo "🐞 Enabling Xdebug..."
-  sed -i '/PHP_IDE_CONFIG/d' /etc/cron.d/laravel-scheduler
-  if [ -n "$PHP_IDE_CONFIG" ]; then
-    echo -e "PHP_IDE_CONFIG=\"$PHP_IDE_CONFIG\"\n$(cat /etc/cron.d/laravel-scheduler)" > /etc/cron.d/laravel-scheduler
+
+  if [ ! -f "$XDEBUG_EXTENSION_CONFIG" ]; then
+    docker-php-ext-enable xdebug
   fi
-  docker-php-ext-enable xdebug
-  {
-    echo "xdebug.remote_enable=1"
-    echo "xdebug.remote_autostart=1"
-    echo "xdebug.remote_connect_back=0"
-    echo "xdebug.remote_host=$REMOTE_HOST"
-  } >> "$XDEBUG_CONFIG"
-elif [ -f "$XDEBUG_CONFIG" ]; then
+
+  if [ -f "$CRON_CONFIG" ]; then
+    sed -i '/^PHP_IDE_CONFIG=/d' "$CRON_CONFIG"
+    if [ -n "$PHP_IDE_CONFIG" ]; then
+      sed -i "1i PHP_IDE_CONFIG=$PHP_IDE_CONFIG" "$CRON_CONFIG"
+    fi
+  fi
+
+  cat > "$XDEBUG_SETTINGS_CONFIG" <<EOF
+xdebug.mode=debug
+xdebug.start_with_request=yes
+xdebug.client_host=$REMOTE_HOST
+xdebug.client_port=9003
+EOF
+else
   echo "🔧 Disabling Xdebug..."
-  sed -i '/PHP_IDE_CONFIG/d' /etc/cron.d/laravel-scheduler
-  rm -f "$XDEBUG_CONFIG"
+  if [ -f "$CRON_CONFIG" ]; then
+    sed -i '/^PHP_IDE_CONFIG=/d' "$CRON_CONFIG"
+  fi
+  rm -f "$XDEBUG_EXTENSION_CONFIG" "$XDEBUG_SETTINGS_CONFIG"
 fi
 
 echo "✅ Laravel container setup complete. Ready to serve!"
