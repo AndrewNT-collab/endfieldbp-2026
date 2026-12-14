@@ -137,12 +137,12 @@ echo "🗃️ Running migrations..."
 php artisan migrate --force
 
 # Step 8: Run custom project init command
-echo "🚀 Running project:init..."
-php artisan project:init || true
+echo "🚀 Creating storage link..."
+php artisan storage:link || true
 
 # Step 9: Create storage symbolic link
-echo "🔗 Creating storage link..."
-php artisan storage:link || true
+echo "🕒 Starting cron service..."
+service cron start
 
 # Step 10: Start cron
 echo "🕒 Starting cron service..."

@@ -30,6 +30,14 @@ Route::get('/', function () {
     return view('dashboard', compact('areas'));
 })->name('dashboard');
 
+Route::get('/session-cookie-test', function () {
+    return response()->json([
+        'session_id' => session()->getId(),
+        'session_driver' => config('session.driver'),
+        'session_started' => session()->isStarted(),
+    ]);
+});
+
 Route::get('/items', [WebItemController::class, 'index'])->name('items.index');
 
 Route::get('/items/{item}', [WebItemController::class, 'show'])->name('items.show');
