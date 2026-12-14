@@ -10,3 +10,10 @@ src/node_modules/
 # Environment files
 .env
 src/.env
+
+# Local database backups
+*.sql
+
+# Local SSL certificates and private keys
+nginx/ssl/*.key
+nginx/ssl/*.crt
