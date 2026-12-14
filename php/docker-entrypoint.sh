@@ -134,6 +134,21 @@ chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
 echo "🗃️ Running migrations..."
 php artisan migrate --force
 
+# Step 7.1: Synchronize data from Arenyze API
+echo "🌐 Synchronizing Items from Arenyze API..."
+if php artisan arenyze:import-items; then
+    echo "✅ Items synchronized."
+else
+    echo "⚠️ Items sync failed; continuing with existing data."
+fi
+echo "🏭 Synchronizing Machines from Arenyze API..."
+if php artisan arenyze:import-machines; then
+    echo "✅ Machines synchronized."
+else
+    echo "⚠️ Machines sync failed; continuing with existing data."
+fi
+echo "✅ Arenyze synchronization completed!"
+
 # Step 8: Ensure the public storage symbolic link exists
 echo "🔗 Ensuring public storage link..."
 php artisan storage:link || true
