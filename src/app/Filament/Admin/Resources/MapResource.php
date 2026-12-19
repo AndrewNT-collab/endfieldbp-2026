@@ -1,16 +1,16 @@
 <?php
 
-namespace App\\Filament\\Admin\\Resources;
+namespace App\Filament\Admin\Resources;
 
-use App\\Filament\\Admin\\Resources\\MapResource\\Pages;
-use App\\Models\\GameMap;
-use Filament\\Forms;
-use Filament\\Forms\\Form;
-use Filament\\Forms\\Set;
-use Filament\\Resources\\Resource;
-use Filament\\Tables;
-use Filament\\Tables\\Table;
-use Illuminate\\Support\\Str;
+use App\Filament\Admin\Resources\MapResource\Pages;
+use App\Models\GameMap;
+use Filament\Forms;
+use Filament\Forms\Form;
+use Filament\Forms\Set;
+use Filament\Resources\Resource;
+use Filament\Tables;
+use Filament\Tables\Table;
+use Illuminate\Support\Str;
 
 class MapResource extends Resource
 {
@@ -29,8 +29,8 @@ class MapResource extends Resource
     public static function form(Form $form): Form
     {
         return $form->schema([
-            Forms\\Components\\Section::make('Map Details')->schema([
-                Forms\\Components\\TextInput::make('name')
+            Forms\Components\Section::make('Map Details')->schema([
+                Forms\Components\TextInput::make('name')
                     ->label('Map Name')
                     ->placeholder('e.g. Wuling')
                     ->required()
@@ -40,7 +40,7 @@ class MapResource extends Resource
                         $set('slug', Str::slug($state ?? ''));
                         $set('region', trim($state ?? ''));
                     }),
-                Forms\\Components\\FileUpload::make('image')
+                Forms\Components\FileUpload::make('image')
                     ->label('Map Image')
                     ->image()
                     ->imageEditor()
@@ -48,19 +48,19 @@ class MapResource extends Resource
                     ->directory('maps')
                     ->imagePreviewHeight('220')
                     ->columnSpanFull(),
-                Forms\\Components\\Textarea::make('description')
+                Forms\Components\Textarea::make('description')
                     ->label('Description / Subtitle')
                     ->placeholder('e.g. Wuling Exploration Map')
                     ->rows(3)
                     ->columnSpanFull(),
-                Forms\\Components\\Hidden::make('slug')
+                Forms\Components\Hidden::make('slug')
                     ->dehydrated()
                     ->required(),
-                Forms\\Components\\Hidden::make('region')
+                Forms\Components\Hidden::make('region')
                     ->dehydrated()
                     ->required(),
-                Forms\\Components\\Hidden::make('sort_order')->default(3)->required(),
-                Forms\\Components\\Hidden::make('is_active')->default(true)->required(),
+                Forms\Components\Hidden::make('sort_order')->default(3)->required(),
+                Forms\Components\Hidden::make('is_active')->default(true)->required(),
             ])->columns(2),
         ]);
     }
@@ -68,24 +68,24 @@ class MapResource extends Resource
     public static function table(Table $table): Table
     {
         return $table->defaultSort('sort_order')->columns([
-            Tables\\Columns\\ImageColumn::make('image')->square(),
-            Tables\\Columns\\TextColumn::make('name')->searchable()->sortable(),
-            Tables\\Columns\\TextColumn::make('description')->label('Description')->limit(45),
-            Tables\\Columns\\IconColumn::make('is_active')->boolean(),
+            Tables\Columns\ImageColumn::make('image')->square(),
+            Tables\Columns\TextColumn::make('name')->searchable()->sortable(),
+            Tables\Columns\TextColumn::make('description')->label('Description')->limit(45),
+            Tables\Columns\IconColumn::make('is_active')->boolean(),
         ])->actions([
-            Tables\\Actions\\EditAction::make(),
-            Tables\\Actions\\DeleteAction::make(),
+            Tables\Actions\EditAction::make(),
+            Tables\Actions\DeleteAction::make(),
         ])->emptyStateActions([
-            Tables\\Actions\\CreateAction::make(),
+            Tables\Actions\CreateAction::make(),
         ]);
     }
 
     public static function getPages(): array
     {
         return [
-            'index' => Pages\\ListMaps::route('/'),
-            'create' => Pages\\CreateMap::route('/create'),
-            'edit' => Pages\\EditMap::route('/{record}/edit'),
+            'index' => Pages\ListMaps::route('/'),
+            'create' => Pages\CreateMap::route('/create'),
+            'edit' => Pages\EditMap::route('/{record}/edit'),
         ];
     }
 }
