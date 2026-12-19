@@ -12,7 +12,7 @@ Route::get('/items/{item}', [ItemApiController::class, 'show']);
 
 Route::get('/blueprints', [BlueprintApiController::class, 'index']);
 
-Route::get('/areas', [AreaApiController::class, 'index']);
+Route::get('/areas', [AreaApiController::class, 'index']);\nRoute::get('/home-content', [HomeContentApiController::class, 'index']);\nRoute::get('/maps', [MapApiController::class, 'index']);
 
 Route::get('/machines', [MachineApiController::class, 'index']);
 
