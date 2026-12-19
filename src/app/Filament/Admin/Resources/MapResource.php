@@ -32,7 +32,6 @@ class MapResource extends Resource
             Forms\Components\Section::make('Map Details')->schema([
                 Forms\Components\TextInput::make('name')
                     ->label('Map Name')
-                    ->placeholder('e.g. Wuling')
                     ->required()
                     ->maxLength(255)
                     ->live(onBlur: true)
@@ -74,9 +73,6 @@ class MapResource extends Resource
             Tables\Columns\IconColumn::make('is_active')->boolean(),
         ])->actions([
             Tables\Actions\EditAction::make(),
-            Tables\Actions\DeleteAction::make(),
-        ])->emptyStateActions([
-            Tables\Actions\CreateAction::make(),
         ]);
     }
 
@@ -84,7 +80,6 @@ class MapResource extends Resource
     {
         return [
             'index' => Pages\ListMaps::route('/'),
-            'create' => Pages\CreateMap::route('/create'),
             'edit' => Pages\EditMap::route('/{record}/edit'),
         ];
     }
