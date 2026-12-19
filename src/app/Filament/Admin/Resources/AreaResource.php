@@ -13,74 +13,50 @@ use Filament\Tables\Table;
 class AreaResource extends Resource
 {
     protected static ?string $model = Area::class;
-
     protected static ?string $navigationIcon = 'heroicon-o-map';
-
     protected static ?string $navigationGroup = 'Factory Database';
-
     protected static ?string $recordTitleAttribute = 'name';
-
     protected static ?int $navigationSort = 1;
 
     public static function getNavigationBadge(): ?string
     {
-        return static::getModel()::count();
+        return (string) static::getModel()::count();
     }
 
     public static function form(Form $form): Form
     {
-        return $form
-            ->schema([
+        return $form->schema([
+            Forms\Components\Section::make('Area Information')->schema([
                 Forms\Components\TextInput::make('name')
-                    ->required()
-                    ->maxLength(255),
-
+                    ->required()->maxLength(255),
                 Forms\Components\TextInput::make('slug')
-                    ->required()
-                    ->maxLength(255)
-                    ->unique(ignoreRecord: true),
-
+                    ->required()->maxLength(255)->unique(ignoreRecord: true),
+                Forms\Components\TextInput::make('type')
+                    ->maxLength(100)
+                    ->helperText('Area category/type used by the website and mobile map.'),
                 Forms\Components\Textarea::make('description')
-                    ->rows(4)
-                    ->columnSpanFull(),
-            ]);
+                    ->rows(4)->columnSpanFull(),
+            ])->columns(2),
+        ]);
     }
 
     public static function table(Table $table): Table
     {
-        return $table
-            ->columns([
-                Tables\Columns\TextColumn::make('id')
-                    ->sortable(),
-
-                Tables\Columns\TextColumn::make('name')
-                    ->searchable()
-                    ->sortable(),
-
-                Tables\Columns\TextColumn::make('slug')
-                    ->searchable()
-                    ->sortable(),
-
-                Tables\Columns\TextColumn::make('description')
-                    ->limit(50),
-
-                Tables\Columns\TextColumn::make('blueprints_count')
-                    ->counts('blueprints')
-                    ->label('Blueprints')
-                    ->sortable(),
-
-                Tables\Columns\TextColumn::make('created_at')
-                    ->dateTime()
-                    ->sortable(),
-            ])
-            ->actions([
-                Tables\Actions\ViewAction::make(),
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
-            ])
-            ->emptyStateActions([
-                Tables\Actions\CreateAction::make(),
-            ]);
+        return $table->columns([
+            Tables\Columns\TextColumn::make('id')->sortable(),
+            Tables\Columns\TextColumn::make('name')->searchable()->sortable(),
+            Tables\Columns\TextColumn::make('slug')->searchable()->sortable(),
+            Tables\Columns\TextColumn::make('type')->badge()->placeholder('-'),
+            Tables\Columns\TextColumn::make('description')->limit(50),
+            Tables\Columns\TextColumn::make('blueprints_count')->counts('blueprints')->label('Blueprints')->sortable(),
+            Tables\Columns\TextColumn::make('created_at')->dateTime()->sortable(),
+        ])->actions([
+            Tables\Actions\ViewAction::make(),
+            Tables\Actions\EditAction::make(),
+            Tables\Actions\DeleteAction::make(),
+        ])->emptyStateActions([
+            Tables\Actions\CreateAction::make(),
+        ]);
     }
 
     public static function getPages(): array
