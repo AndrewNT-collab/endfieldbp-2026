@@ -1,10 +1,10 @@
 <?php
 
-namespace App\\Http\\Controllers\\Api;
+namespace App\Http\Controllers\Api;
 
-use App\\Http\\Controllers\\Controller;
-use App\\Models\\GameMap;
-use Illuminate\\Support\\Facades\\Storage;
+use App\Http\Controllers\Controller;
+use App\Models\GameMap;
+use Illuminate\Support\Facades\Storage;
 
 class MapApiController extends Controller
 {
