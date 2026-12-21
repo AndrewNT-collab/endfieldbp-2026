@@ -1,9 +1,9 @@
 <?php
 
-namespace App\\Http\\Controllers\\Api;
+namespace App\Http\Controllers\Api;
 
-use App\\Http\\Controllers\\Controller;
-use App\\Models\\GameMap;
+use App\Http\Controllers\Controller;
+use App\Models\GameMap;
 
 class MapApiController extends Controller
 {
@@ -20,8 +20,7 @@ class MapApiController extends Controller
                 'slug' => $map->slug,
                 'region' => $map->region,
                 'description' => $map->description,
-                // Keep this relative so clients resolve it against the API host
-                // in local development and production environments.
+                // Relative URLs work with local and production API hosts.
                 'image' => $map->image,
                 'image_url' => $map->image ? '/storage/' . ltrim($map->image, '/') : null,
                 'sort_order' => $map->sort_order,
