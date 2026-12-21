@@ -1,4 +1,5 @@
 FROM php:8.3-fpm
+COPY uploads.ini /usr/local/etc/php/conf.d/uploads.ini
 
 # Set Environment Variables
 ENV PS1="\u@\h:\w\$ "
