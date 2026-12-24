@@ -5,6 +5,8 @@ namespace App\Filament\Admin\Resources;
 use App\Filament\Admin\Resources\ItemResource\Pages;
 use App\Models\BlueprintNode;
 use App\Models\Item;
+use Illuminate\Support\HtmlString;
+use Illuminate\Support\Facades\Storage;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
@@ -58,21 +60,27 @@ class ItemResource extends Resource
                                 ->options(['item' => 'Item / Material'])
                                 ->required()
                                 ->live(),
-                            Forms\Components\TextInput::make('label')
-                                ->required()
-                                ->maxLength(255),
+                            Forms\Components\Hidden::make('label')->required(),
                             Forms\Components\Select::make('item_id')
+                                ->label('Select Item / Material')
                                 ->relationship('item', 'name')
+                                ->getOptionLabelFromRecordUsing(fn (Item $record) => new HtmlString(
+                                    '<div style="display:flex;align-items:center;gap:10px;">'
+                                    . ($record->image
+                                        ? '<img src="' . e(str_starts_with($record->image, 'http')
+                                            ? $record->image
+                                            : Storage::disk('public')->url($record->image)) . '" style="width:36px;height:36px;object-fit:contain;border-radius:6px;">'
+                                        : '<div style="width:36px;height:36px;border-radius:6px;background:#27272a;"></div>')
+                                    . '<span>' . e($record->name) . '</span></div>'
+                                ))
+                                ->allowHtml()
                                 ->searchable()
                                 ->preload()
-                                ->visible(fn (Forms\Get $get) => $get('type') === 'item')
-                                ->required(fn (Forms\Get $get) => $get('type') === 'item'),
-                            Forms\Components\Select::make('machine_id')
-                                ->relationship('machine', 'name')
-                                ->searchable()
-                                ->preload()
-                                ->visible(fn (Forms\Get $get) => $get('type') === 'machine')
-                                ->required(fn (Forms\Get $get) => $get('type') === 'machine'),
+                                ->required()
+                                ->live()
+                                ->afterStateUpdated(function ($state, Forms\Set $set): void {
+                                    $set('label', $state ? (Item::find($state)?->name ?? '') : '');
+                                }),
                             Forms\Components\TextInput::make('amount')
                                 ->numeric()->minValue(1)->default(1)->required(),
                             Forms\Components\TextInput::make('position_x')
