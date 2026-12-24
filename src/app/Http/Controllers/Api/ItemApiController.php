@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Http\Controllers\Api;
+namespace App\\Http\\Controllers\\Api;
 
-use App\Http\Controllers\Controller;
-use App\Models\Item;
+use App\\Http\\Controllers\\Controller;
+use App\\Models\\Item;
 
 class ItemApiController extends Controller
 {
@@ -15,6 +15,9 @@ class ItemApiController extends Controller
             'producedBy.nodes.item',
             'producedBy.nodes.machine',
             'producedBy.edges',
+            'treeNodes.item',
+            'treeNodes.machine',
+            'treeEdges',
         ];
     }
 
