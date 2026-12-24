@@ -3,7 +3,7 @@
 namespace App\\Filament\\Admin\\Resources;
 
 use App\\Filament\\Admin\\Resources\\BlueprintResource\\Pages;
-use App\\Models\\Blueprint;
+use App\\Models\\Blueprint;\nuse App\\Models\\BlueprintNode;
 use App\\Models\\BlueprintNode;
 use Filament\\Forms;
 use Filament\\Forms\\Form;
