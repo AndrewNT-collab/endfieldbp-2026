@@ -53,6 +53,21 @@ class BlueprintResource extends Resource
                             Forms\\Components\\TextInput::make('position_y')->numeric()->default(0)->required(),
                         ])->columns(3)->defaultItems(0)->addActionLabel('Add Tree Node')->columnSpanFull(),
                 ])->columnSpanFull(),
+
+            Forms\\Components\\Section::make('Blueprint Tree Connections')
+                ->description('Connect saved nodes to describe the production flow. Save the blueprint and its nodes first, then add connections.')
+                ->schema([
+                    Forms\\Components\\Repeater::make('edges')->relationship()
+                        ->schema([
+                            Forms\\Components\\Select::make('source_node_id')->label('From Node')
+                                ->options(fn (?Blueprint $record) => $record ? BlueprintNode::where('blueprint_id', $record->id)->orderBy('sort_order')->pluck('label', 'id')->all() : [])
+                                ->searchable()->required(),
+                            Forms\\Components\\Select::make('target_node_id')->label('To Node')
+                                ->options(fn (?Blueprint $record) => $record ? BlueprintNode::where('blueprint_id', $record->id)->orderBy('sort_order')->pluck('label', 'id')->all() : [])
+                                ->searchable()->required(),
+                        ])->columns(2)->defaultItems(0)->addActionLabel('Add Connection')->columnSpanFull(),
+                ])->columnSpanFull(),
+
         ]);
     }
 
