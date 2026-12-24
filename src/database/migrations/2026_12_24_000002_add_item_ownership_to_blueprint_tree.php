@@ -41,7 +41,6 @@ return new class extends Migration
 
         Schema::table('blueprint_nodes', function (Blueprint $table) {
             $table->dropConstrainedForeignId('owner_item_id');
-            $table->foreignId('blueprint_id')->nullable(false)->change();
         });
     }
 };
