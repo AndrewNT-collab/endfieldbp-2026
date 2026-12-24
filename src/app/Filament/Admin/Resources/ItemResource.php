@@ -45,7 +45,7 @@ class ItemResource extends Resource
                 Forms\Components\TextInput::make('external_id')
                     ->label('Arenyze ID')->disabled()->dehydrated(false),
                 Forms\Components\TextInput::make('external_url')
-                    ->label('Arenyze URL')->url()->maxLength(2048)->disabled()->dehydrated(false),
+                    ->label('Arenyze URL')->maxLength(2048)->disabled()->dehydrated(false),
                 Forms\Components\Textarea::make('description')->rows(4)->columnSpanFull(),
             ])->columns(2),
 
