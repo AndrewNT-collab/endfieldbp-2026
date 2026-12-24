@@ -48,14 +48,14 @@ class ItemResource extends Resource
             ])->columns(2),
 
             Forms\Components\Section::make('Blueprint Tree Nodes')
-                ->description('Build the production tree for this item. Node positions are stored as canvas coordinates and used by the mobile app.')
+                ->description('Add existing items and materials from the catalog. Each selected item is displayed with its catalog image; machines are not crafting nodes.')
                 ->schema([
                     Forms\Components\Repeater::make('treeNodes')
                         ->relationship()
                         ->orderColumn('sort_order')
                         ->schema([
                             Forms\Components\Select::make('type')
-                                ->options(['item' => 'Item / Material', 'machine' => 'Machine'])
+                                ->options(['item' => 'Item / Material'])
                                 ->required()
                                 ->live(),
                             Forms\Components\TextInput::make('label')
