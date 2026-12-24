@@ -103,22 +103,24 @@ class ItemResource extends Resource
                         ->schema([
                             Forms\Components\Select::make('source_node_id')
                                 ->label('From Node')
-                                ->options(fn (?Item $record) => $record
-                                    ? BlueprintNode::where('owner_item_id', $record->id)
-                                        ->orderBy('sort_order')
-                                        ->pluck('label', 'id')
-                                        ->all()
-                                    : [])
+                                ->options(fn ($livewire) => BlueprintNode::where(
+                                    'owner_item_id',
+                                    $livewire->record->getKey()
+                                )
+                                    ->orderBy('sort_order')
+                                    ->pluck('label', 'id')
+                                    ->all())
                                 ->searchable()
                                 ->required(),
                             Forms\Components\Select::make('target_node_id')
                                 ->label('To Node')
-                                ->options(fn (?Item $record) => $record
-                                    ? BlueprintNode::where('owner_item_id', $record->id)
-                                        ->orderBy('sort_order')
-                                        ->pluck('label', 'id')
-                                        ->all()
-                                    : [])
+                                ->options(fn ($livewire) => BlueprintNode::where(
+                                    'owner_item_id',
+                                    $livewire->record->getKey()
+                                )
+                                    ->orderBy('sort_order')
+                                    ->pluck('label', 'id')
+                                    ->all())
                                 ->searchable()
                                 ->required(),
                         ])
