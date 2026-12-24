@@ -74,8 +74,8 @@ class ItemResource extends Resource
                                     . '<span>' . e($record->name) . '</span></div>'
                                 ))
                                 ->allowHtml()
-                                ->searchable()
-                                ->preload()
+                                ->searchable(['name'])
+                                ->optionsLimit(50)
                                 ->required()
                                 ->live()
                                 ->afterStateUpdated(function ($state, Forms\Set $set): void {
