@@ -16,7 +16,6 @@ class ItemApiController extends Controller
             'producedBy.nodes.machine',
             'producedBy.edges',
             'treeNodes.item',
-            'treeNodes.machine',
             'treeEdges',
         ];
     }
