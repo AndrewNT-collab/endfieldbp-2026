@@ -1,15 +1,15 @@
 <?php
 
-namespace App\\Filament\\Admin\\Resources;
+namespace App\Filament\Admin\Resources;
 
-use App\\Filament\\Admin\\Resources\\ItemResource\\Pages;
-use App\\Models\\BlueprintNode;
-use App\\Models\\Item;
-use Filament\\Forms;
-use Filament\\Forms\\Form;
-use Filament\\Resources\\Resource;
-use Filament\\Tables;
-use Filament\\Tables\\Table;
+use App\Filament\Admin\Resources\ItemResource\Pages;
+use App\Models\BlueprintNode;
+use App\Models\Item;
+use Filament\Forms;
+use Filament\Forms\Form;
+use Filament\Resources\Resource;
+use Filament\Tables;
+use Filament\Tables\Table;
 
 class ItemResource extends Resource
 {
@@ -27,57 +27,57 @@ class ItemResource extends Resource
     public static function form(Form $form): Form
     {
         return $form->schema([
-            Forms\\Components\\Section::make('Item Information')->schema([
-                Forms\\Components\\TextInput::make('name')->required()->maxLength(255),
-                Forms\\Components\\FileUpload::make('image')
+            Forms\Components\Section::make('Item Information')->schema([
+                Forms\Components\TextInput::make('name')->required()->maxLength(255),
+                Forms\Components\FileUpload::make('image')
                     ->label('Item Image')->image()->imageEditor()
                     ->directory('items')->disk('public')
                     ->helperText('Upload an image or keep the existing imported image URL.'),
-                Forms\\Components\\TextInput::make('category')->maxLength(255),
-                Forms\\Components\\TextInput::make('source')->maxLength(255),
-                Forms\\Components\\TextInput::make('location')->maxLength(255),
-                Forms\\Components\\TextInput::make('rarity')->numeric()->minValue(0),
-                Forms\\Components\\TextInput::make('slug')->maxLength(255),
-                Forms\\Components\\TextInput::make('external_category')
+                Forms\Components\TextInput::make('category')->maxLength(255),
+                Forms\Components\TextInput::make('source')->maxLength(255),
+                Forms\Components\TextInput::make('location')->maxLength(255),
+                Forms\Components\TextInput::make('rarity')->numeric()->minValue(0),
+                Forms\Components\TextInput::make('slug')->maxLength(255),
+                Forms\Components\TextInput::make('external_category')
                     ->label('Arenyze Category')->maxLength(255)->disabled()->dehydrated(false),
-                Forms\\Components\\TextInput::make('external_id')
+                Forms\Components\TextInput::make('external_id')
                     ->label('Arenyze ID')->disabled()->dehydrated(false),
-                Forms\\Components\\TextInput::make('external_url')
+                Forms\Components\TextInput::make('external_url')
                     ->label('Arenyze URL')->url()->maxLength(2048)->disabled()->dehydrated(false),
-                Forms\\Components\\Textarea::make('description')->rows(4)->columnSpanFull(),
+                Forms\Components\Textarea::make('description')->rows(4)->columnSpanFull(),
             ])->columns(2),
 
-            Forms\\Components\\Section::make('Blueprint Tree Nodes')
+            Forms\Components\Section::make('Blueprint Tree Nodes')
                 ->description('Build the production tree for this item. Node positions are stored as canvas coordinates and used by the mobile app.')
                 ->schema([
-                    Forms\\Components\\Repeater::make('treeNodes')
+                    Forms\Components\Repeater::make('treeNodes')
                         ->relationship()
                         ->orderColumn('sort_order')
                         ->schema([
-                            Forms\\Components\\Select::make('type')
+                            Forms\Components\Select::make('type')
                                 ->options(['item' => 'Item / Material', 'machine' => 'Machine'])
                                 ->required()
                                 ->live(),
-                            Forms\\Components\\TextInput::make('label')
+                            Forms\Components\TextInput::make('label')
                                 ->required()
                                 ->maxLength(255),
-                            Forms\\Components\\Select::make('item_id')
+                            Forms\Components\Select::make('item_id')
                                 ->relationship('item', 'name')
                                 ->searchable()
                                 ->preload()
-                                ->visible(fn (Forms\\Get $get) => $get('type') === 'item')
-                                ->required(fn (Forms\\Get $get) => $get('type') === 'item'),
-                            Forms\\Components\\Select::make('machine_id')
+                                ->visible(fn (Forms\Get $get) => $get('type') === 'item')
+                                ->required(fn (Forms\Get $get) => $get('type') === 'item'),
+                            Forms\Components\Select::make('machine_id')
                                 ->relationship('machine', 'name')
                                 ->searchable()
                                 ->preload()
-                                ->visible(fn (Forms\\Get $get) => $get('type') === 'machine')
-                                ->required(fn (Forms\\Get $get) => $get('type') === 'machine'),
-                            Forms\\Components\\TextInput::make('amount')
+                                ->visible(fn (Forms\Get $get) => $get('type') === 'machine')
+                                ->required(fn (Forms\Get $get) => $get('type') === 'machine'),
+                            Forms\Components\TextInput::make('amount')
                                 ->numeric()->minValue(1)->default(1)->required(),
-                            Forms\\Components\\TextInput::make('position_x')
+                            Forms\Components\TextInput::make('position_x')
                                 ->numeric()->default(0)->required(),
-                            Forms\\Components\\TextInput::make('position_y')
+                            Forms\Components\TextInput::make('position_y')
                                 ->numeric()->default(0)->required(),
                         ])
                         ->columns(3)
@@ -87,13 +87,13 @@ class ItemResource extends Resource
                 ])
                 ->columnSpanFull(),
 
-            Forms\\Components\\Section::make('Blueprint Tree Connections')
+            Forms\Components\Section::make('Blueprint Tree Connections')
                 ->description('Save the item and its nodes first. Then edit it again to connect the saved nodes.')
                 ->schema([
-                    Forms\\Components\\Repeater::make('treeEdges')
+                    Forms\Components\Repeater::make('treeEdges')
                         ->relationship()
                         ->schema([
-                            Forms\\Components\\Select::make('source_node_id')
+                            Forms\Components\Select::make('source_node_id')
                                 ->label('From Node')
                                 ->options(fn (?Item $record) => $record
                                     ? BlueprintNode::where('owner_item_id', $record->id)
@@ -103,7 +103,7 @@ class ItemResource extends Resource
                                     : [])
                                 ->searchable()
                                 ->required(),
-                            Forms\\Components\\Select::make('target_node_id')
+                            Forms\Components\Select::make('target_node_id')
                                 ->label('To Node')
                                 ->options(fn (?Item $record) => $record
                                     ? BlueprintNode::where('owner_item_id', $record->id)
@@ -126,29 +126,29 @@ class ItemResource extends Resource
     public static function table(Table $table): Table
     {
         return $table->columns([
-            Tables\\Columns\\TextColumn::make('id')->sortable(),
-            Tables\\Columns\\ImageColumn::make('image')->label('Image')->square()->checkFileExistence(false)
+            Tables\Columns\TextColumn::make('id')->sortable(),
+            Tables\Columns\ImageColumn::make('image')->label('Image')->square()->checkFileExistence(false)
                 ->getStateUsing(fn (Item $record) => $record->image),
-            Tables\\Columns\\TextColumn::make('name')->searchable()->sortable(),
-            Tables\\Columns\\TextColumn::make('category')->searchable(),
-            Tables\\Columns\\TextColumn::make('rarity')->sortable(),
-            Tables\\Columns\\TextColumn::make('source')->searchable()->toggleable(),
-            Tables\\Columns\\TextColumn::make('location')->searchable()->toggleable(),
-            Tables\\Columns\\TextColumn::make('created_at')->dateTime()->sortable(),
+            Tables\Columns\TextColumn::make('name')->searchable()->sortable(),
+            Tables\Columns\TextColumn::make('category')->searchable(),
+            Tables\Columns\TextColumn::make('rarity')->sortable(),
+            Tables\Columns\TextColumn::make('source')->searchable()->toggleable(),
+            Tables\Columns\TextColumn::make('location')->searchable()->toggleable(),
+            Tables\Columns\TextColumn::make('created_at')->dateTime()->sortable(),
         ])->actions([
-            Tables\\Actions\\EditAction::make(),
-            Tables\\Actions\\DeleteAction::make(),
+            Tables\Actions\EditAction::make(),
+            Tables\Actions\DeleteAction::make(),
         ])->emptyStateActions([
-            Tables\\Actions\\CreateAction::make(),
+            Tables\Actions\CreateAction::make(),
         ]);
     }
 
     public static function getPages(): array
     {
         return [
-            'index' => Pages\\ListItems::route('/'),
-            'create' => Pages\\CreateItem::route('/create'),
-            'edit' => Pages\\EditItem::route('/{record}/edit'),
+            'index' => Pages\ListItems::route('/'),
+            'create' => Pages\CreateItem::route('/create'),
+            'edit' => Pages\EditItem::route('/{record}/edit'),
         ];
     }
 }
