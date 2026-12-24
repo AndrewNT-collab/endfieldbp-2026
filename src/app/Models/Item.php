@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Models;
-use App\Models\Blueprint;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
+namespace App\\Models;
+
+use Illuminate\\Database\\Eloquent\\Factories\\HasFactory;
+use Illuminate\\Database\\Eloquent\\Model;
 
 class Item extends Model
 {
@@ -25,9 +25,16 @@ class Item extends Model
 
     public function producedBy()
     {
-        return $this->hasOne(
-            Blueprint::class,
-            'result_item_id'
-        );
+        return $this->hasOne(Blueprint::class, 'result_item_id');
+    }
+
+    public function treeNodes()
+    {
+        return $this->hasMany(BlueprintNode::class, 'owner_item_id')->orderBy('sort_order');
+    }
+
+    public function treeEdges()
+    {
+        return $this->hasMany(BlueprintEdge::class, 'owner_item_id');
     }
 }
